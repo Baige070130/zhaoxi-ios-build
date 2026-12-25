@@ -1,0 +1,50 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Fetch project archive
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 3 -o /tmp/zhaoxi-ios.zip "https://aka.doubaocdn.com/s/B5foXR6KrC"
+          ls -l /tmp/zhaoxi-ios.zip
+          unzip -q /tmp/zhaoxi-ios.zip -d /tmp/proj
+          ls -la /tmp/proj/zhaoxi-ios
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: /tmp/proj/zhaoxi-ios
+        run: xcodegen generate
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        working-directory: /tmp/proj/zhaoxi-ios
+        run: |
+          set -o pipefail
+          xcodebuild -project ZhaoXi.xcodeproj -scheme ZhaoXi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Package unsigned IPA
+        working-directory: /tmp/proj/zhaoxi-ios
+        run: |
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/ZhaoXi.app out/Payload/
+          cd out
+          zip -qr ZhaoXi-unsigned.ipa Payload
+          ls -la
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZhaoXi-unsigned-ipa
+          path: /tmp/proj/zhaoxi-ios/out/ZhaoXi-unsigned.ipa
+          if-no-files-found: error
