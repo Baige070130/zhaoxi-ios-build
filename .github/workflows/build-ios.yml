@@ -18,7 +18,7 @@ jobs:
       - name: Fetch project archive
         run: |
           set -euo pipefail
-          curl -fL --retry 3 --retry-delay 3 -o /tmp/zhaoxi-ios.zip "https://aka.doubaocdn.com/s/l8qf2ZPcRo"
+          curl -fL --retry 3 --retry-delay 3 -o /tmp/zhaoxi-ios.zip "https://aka.doubaocdn.com/s/XnQK5NPXJf"
           ls -l /tmp/zhaoxi-ios.zip
           unzip -q /tmp/zhaoxi-ios.zip -d /tmp/proj
           ls -la /tmp/proj/zhaoxi-ios
@@ -30,12 +30,25 @@ jobs:
         working-directory: /tmp/proj/zhaoxi-ios
         run: xcodegen generate
 
+      - name: Install CocoaPods dependencies
+        working-directory: /tmp/proj/zhaoxi-ios
+        run: |
+          set -euo pipefail
+          which pod || gem install cocoapods --no-document || true
+          pod --version || true
+          if ! pod install --repo-update; then
+            echo "first pod install failed, retry..."
+            pod repo update || true
+            pod install
+          fi
+          ls -la
+
       - name: Build (unsigned)
         working-directory: /tmp/proj/zhaoxi-ios
         run: |
           set -o pipefail
           status=0
-          xcodebuild -project ZhaoXi.xcodeproj -scheme ZhaoXi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > /tmp/build.log 2>&1 || status=$?
+          xcodebuild -workspace ZhaoXi.xcworkspace -scheme ZhaoXi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > /tmp/build.log 2>&1 || status=$?
           echo "xcodebuild exit: $status"
           grep -E "error:|BUILD (SUCCEEDED|FAILED)" /tmp/build.log | sort -u > /tmp/errors.txt || true
           {
