@@ -69,10 +69,10 @@ jobs:
           if-no-files-found: error
 
       - name: Publish public release
-        working-directory: /tmp/proj/zhaoxi-ios
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cd "$GITHUB_WORKSPACE"
           tag="zhaoxi-latest"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" -t "朝夕 安装包（未签名 ipa）" -n "未签名 ipa。用 iOS 自签工具签名后安装（免费 Apple ID 有效期 7 天）。"
-          gh release upload "$tag" out/ZhaoXi-unsigned.ipa --clobber
+          gh release upload "$tag" /tmp/proj/zhaoxi-ios/out/ZhaoXi-unsigned.ipa --clobber
