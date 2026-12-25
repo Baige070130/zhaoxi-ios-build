@@ -22,7 +22,7 @@ jobs:
       - name: Fetch project archive
         run: |
           set -euo pipefail
-          curl -fL --retry 3 --retry-delay 3 -o /tmp/zhaoxi-ios.zip "https://aka.doubaocdn.com/s/NtuWpUXygs"
+          curl -fL --retry 3 --retry-delay 3 -o /tmp/zhaoxi-ios.zip "https://aka.doubaocdn.com/s/wm3fJkQaPp"
           ls -l /tmp/zhaoxi-ios.zip
           unzip -q /tmp/zhaoxi-ios.zip -d /tmp/proj
           ls -la /tmp/proj/zhaoxi-ios
