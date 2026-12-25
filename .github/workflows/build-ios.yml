@@ -15,7 +15,7 @@ jobs:
       - name: Fetch project archive
         run: |
           set -euo pipefail
-          curl -fL --retry 3 --retry-delay 3 -o /tmp/zhaoxi-ios.zip "https://aka.doubaocdn.com/s/B5foXR6KrC"
+          curl -fL --retry 3 --retry-delay 3 -o /tmp/zhaoxi-ios.zip "https://aka.doubaocdn.com/s/LVgY73vAok"
           ls -l /tmp/zhaoxi-ios.zip
           unzip -q /tmp/zhaoxi-ios.zip -d /tmp/proj
           ls -la /tmp/proj/zhaoxi-ios
@@ -38,11 +38,11 @@ jobs:
           {
             echo "### Build exit: $status"
             echo '```'
-            head -n 60 /tmp/errors.txt
+            head -n 80 /tmp/errors.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then
-            head -n 15 /tmp/errors.txt | while IFS= read -r line; do
+            head -n 30 /tmp/errors.txt | while IFS= read -r line; do
               [ -n "$line" ] && echo "::error::$line"
             done
             tail -n 60 /tmp/build.log
