@@ -7,8 +7,11 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
+      - name: Runner info
+        run: uname -a; sw_vers; xcodebuild -version || true
+
       - name: Fetch project archive
         run: |
           set -euo pipefail
@@ -23,9 +26,6 @@ jobs:
       - name: Generate Xcode project
         working-directory: /tmp/proj/zhaoxi-ios
         run: xcodegen generate
-
-      - name: Show Xcode version
-        run: xcodebuild -version
 
       - name: Build (unsigned)
         working-directory: /tmp/proj/zhaoxi-ios
