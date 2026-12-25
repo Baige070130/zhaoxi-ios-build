@@ -31,7 +31,23 @@ jobs:
         working-directory: /tmp/proj/zhaoxi-ios
         run: |
           set -o pipefail
-          xcodebuild -project ZhaoXi.xcodeproj -scheme ZhaoXi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          status=0
+          xcodebuild -project ZhaoXi.xcodeproj -scheme ZhaoXi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > /tmp/build.log 2>&1 || status=$?
+          echo "xcodebuild exit: $status"
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" /tmp/build.log | sort -u > /tmp/errors.txt || true
+          {
+            echo "### Build exit: $status"
+            echo '```'
+            head -n 60 /tmp/errors.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            head -n 15 /tmp/errors.txt | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
+            done
+            tail -n 60 /tmp/build.log
+            exit "$status"
+          fi
 
       - name: Package unsigned IPA
         working-directory: /tmp/proj/zhaoxi-ios
